@@ -1,0 +1,19 @@
+name: ic-poc
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  t:
+    if: ${{ github.event.issue.pull_request && startsWith(github.event.comment.body, 'validate') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - name: Show event and print marker from PR tree
+        run: |
+          echo "POC-EVENT=$GITHUB_EVENT_NAME"
+          echo "POC-CHECKED-OUT=$(git rev-parse HEAD)"
+          python poc.py
